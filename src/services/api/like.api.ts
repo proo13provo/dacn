@@ -9,3 +9,17 @@ export const UnlikeApi = (dto: LikeReq): Promise<boolean> => {
         data : dto
     });
 }
+
+export const LikeStatusApi = (
+    userId: string,
+    targetId: string,
+    targetType: string
+): Promise<boolean> => {
+    return axiosInstance.get('/likes/status', {
+        params: {
+            userId,
+            targetId,
+            targetType,
+        },
+    });
+}

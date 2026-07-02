@@ -51,7 +51,7 @@ const handleScroll = async (event: Event) => {
         <!-- Post Content (Features + Caption) -->
         <div class="flex flex-col gap-2 px-4 pb-3 pt-2">
           <PostFeature :post="item" :total-comment="item.totalComment ?? 0" :total-like="item.totalLike ?? 0"
-            :is-liked-by-current-user="false" :userId="ownerInfo?.id as string" />
+            :is-liked-by-current-user="item.isLikedByCurrentUser ?? false" :userId="ownerInfo?.id as string" />
           <PostCaption :caption="item.caption" :user-id="item.author" />
         </div>
       </div>

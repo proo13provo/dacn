@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { randomPost, getPostByIdApi, createPostApi, getPostAuthor, getRecommendedPostsApi } from "@/services/api/post.api"
+import { LikeStatusApi } from '@/services/api/like.api'
 import type { PostPagination, CreatePost, Post } from '@/types/post.type'
 
 export const usePostStore = defineStore('Post', () => {
@@ -13,15 +14,22 @@ export const usePostStore = defineStore('Post', () => {
   const isRecommendationMode = ref(false)
   const userIdForRecommend = ref<string | undefined>(undefined)
 
-  async function hydratePostCounts(posts: Post[]): Promise<Post[]> {
+  async function hydratePostCounts(posts: Post[], userId?: string): Promise<Post[]> {
     const hydratedPosts = await Promise.all(
       posts.map(async (post) => {
         try {
-          const postWithCounts = await getPostByIdApi(post._id)
+          const [postWithCounts, isLikedByCurrentUser] = await Promise.all([
+            getPostByIdApi(post._id),
+            userId
+              ? LikeStatusApi(userId, post._id, 'post').catch(() => false)
+              : Promise.resolve(false),
+          ])
+
           return {
             ...post,
             totalLike: postWithCounts.totalLike ?? post.totalLike ?? 0,
             totalComment: postWithCounts.totalComment ?? post.totalComment ?? 0,
+            isLikedByCurrentUser,
           }
         } catch (error) {
           console.error(`Failed to hydrate post counts for ${post._id}:`, error)
@@ -29,6 +37,7 @@ export const usePostStore = defineStore('Post', () => {
             ...post,
             totalLike: post.totalLike ?? 0,
             totalComment: post.totalComment ?? 0,
+            isLikedByCurrentUser: post.isLikedByCurrentUser ?? false,
           }
         }
       })
@@ -45,7 +54,7 @@ export const usePostStore = defineStore('Post', () => {
         try {
           const posts = await getRecommendedPostsApi(userId, 10)
           if (posts && posts.length > 0) {
-            ListPost.value = await hydratePostCounts(posts)
+            ListPost.value = await hydratePostCounts(posts, userId)
             hasMore.value = true
             return
           }
@@ -57,7 +66,7 @@ export const usePostStore = defineStore('Post', () => {
       isRecommendationMode.value = false
       userIdForRecommend.value = undefined
       const posts = await randomPost()
-      ListPost.value = posts
+      ListPost.value = await hydratePostCounts(posts, userId)
       hasMore.value = posts.length > 0
     } catch (error) {
       console.error('Lỗi khi lấy random post:', error)
@@ -75,7 +84,10 @@ export const usePostStore = defineStore('Post', () => {
           const currentLength = ListPost.value.length
           const recommended = await getRecommendedPostsApi(userIdForRecommend.value, currentLength + 10)
           const existingIds = new Set(ListPost.value.map(p => String(p._id)))
-          posts = await hydratePostCounts(recommended.filter(p => !existingIds.has(String(p._id))))
+          posts = await hydratePostCounts(
+            recommended.filter(p => !existingIds.has(String(p._id))),
+            userIdForRecommend.value
+          )
         } catch (err) {
           console.error('Failed to load more recommended posts, falling back to random:', err)
         }
@@ -83,6 +95,7 @@ export const usePostStore = defineStore('Post', () => {
 
       if (posts.length === 0) {
         posts = await randomPost()
+        posts = await hydratePostCounts(posts, userIdForRecommend.value)
       }
 
       if (posts.length === 0) {

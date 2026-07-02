@@ -13,6 +13,7 @@ export interface Post {
     files: File[];
     totalLike: number;
     totalComment: number;
+    isLikedByCurrentUser?: boolean;
 }
 export interface PostPagination {
     post: Post[];

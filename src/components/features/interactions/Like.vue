@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
+import { LikeStatusApi } from '@/services/api/like.api'
 import { useLikeStore } from '@/stores/like.store'
 import type { LikeReq } from '@/types/like.type'
 import { CookieUtils } from '@/utils/cookie.util'
 import { Heart } from 'lucide-vue-next'
-import { ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 
 const prop = defineProps({
   totalLike: Number,
   targetId: String,
   targetType: String,
+  userId: String,
   isInitiallyLiked: Boolean,
   variant: {
     type: String,
@@ -18,13 +20,36 @@ const prop = defineProps({
   },
 })
 
-const userId = CookieUtils.get('userId') as string
+const activeUserId = computed(() => prop.userId || CookieUtils.get('userId') || '')
 
 const like = useLikeStore()
 const { Like, Unlike } = like 
 
 const likedCount = ref(prop.totalLike)
 const isLikedLocal = ref(prop.isInitiallyLiked)
+const isRefreshingStatus = ref(false)
+
+const refreshLikeStatus = async (): Promise<boolean | null> => {
+  if (!activeUserId.value || !prop.targetId || !prop.targetType) return null
+
+  isRefreshingStatus.value = true
+  try {
+    const isLiked = await LikeStatusApi(
+      activeUserId.value,
+      prop.targetId,
+      prop.targetType
+    )
+    isLikedLocal.value = isLiked
+    return isLiked
+  } catch (error) {
+    console.error('Failed to load like status:', error)
+    return null
+  } finally {
+    isRefreshingStatus.value = false
+  }
+}
+
+onMounted(refreshLikeStatus)
 
 watch(
   () => prop.totalLike,
@@ -40,20 +65,30 @@ watch(
   }
 )
 
+watch(
+  () => [prop.targetId, prop.targetType, activeUserId.value],
+  () => {
+    refreshLikeStatus()
+  }
+)
+
 const handleClick = async () => {
   const dto: LikeReq = {
-    userId: userId,
+    userId: activeUserId.value,
     targetId: prop.targetId as string,
     targetType: prop.targetType as string,
   }
   console.log(dto);
   
   try {
-    if (!isLikedLocal.value) {
-      await Like(dto)
-      isLikedLocal.value = true 
+    const latestStatus = await refreshLikeStatus()
+    const shouldUnlike = latestStatus ?? isLikedLocal.value
 
-      if (likedCount.value !== undefined) {
+    if (!shouldUnlike) {
+      const didLike = await Like(dto)
+      isLikedLocal.value = didLike
+
+      if (didLike && likedCount.value !== undefined) {
         likedCount.value++
       }
       toast.success(`Like ${prop.targetType} successfully !`)
@@ -77,7 +112,7 @@ const handleClick = async () => {
 
 <template>
   <!-- Button Variant (With background and padding) -->
-  <Button v-if="variant === 'button'" @click="handleClick" 
+  <Button v-if="variant === 'button'" @click="handleClick" :disabled="isRefreshingStatus"
     class="flex items-center gap-1.5 px-3 py-1.5 h-9 bg-transparent hover:bg-red-50/40 dark:hover:bg-red-950/25 text-gray-700 dark:text-gray-300 rounded-full transition-all duration-200 shadow-none border-none group active:scale-95 cursor-pointer select-none">
     <Heart 
       class="h-[18px] w-[18px] transition-all duration-300 ease-out"
@@ -89,7 +124,7 @@ const handleClick = async () => {
   </Button>
 
   <!-- Text Variant (No background, no padding) -->
-  <button v-else @click="handleClick" 
+  <button v-else @click="handleClick" :disabled="isRefreshingStatus"
     class="flex items-center gap-1 bg-transparent text-zinc-500 dark:text-zinc-400 hover:text-red-500 dark:hover:text-red-400 transition-all duration-200 group active:scale-95 cursor-pointer select-none border-none p-0">
     <Heart 
       class="h-4 w-4 transition-all duration-300 ease-out"

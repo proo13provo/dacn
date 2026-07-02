@@ -18,7 +18,7 @@ defineProps<{
   <div class="flex items-center justify-between w-full py-1">
     <div class="flex items-center gap-1">
       <Like target-type="post" :target-id="post._id" :totalLike="totalLike"
-        :is-initially-liked="isLikedByCurrentUser || false" />
+        :is-initially-liked="isLikedByCurrentUser || false" :user-id="userId" />
       
       <Comment :item="post" :userId="userId" :total-comment="totalComment || 0" />
       

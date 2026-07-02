@@ -10,12 +10,14 @@ export const useLikeStore = defineStore('Like', () => {
         const likeResp = await LikeApi(dto);
         console.log(likeResp);
         isLiked.value = likeResp;
+        return likeResp;
     }
 
     async function Unlike(dto: LikeReq) {
         const likeResp = await UnlikeApi(dto);
         console.log(likeResp);
-        isLiked.value = likeResp;
+        isLiked.value = false;
+        return likeResp;
     }
  
     return {
