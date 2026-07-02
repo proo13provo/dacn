@@ -43,3 +43,28 @@ export const getRecommendedPostsApi = (userId: string, limit = 10): Promise<Post
   return axiosInstance.get(`/recommend/posts/${userId}?top_k=${limit}`)
 }
 
+export const getAiStatusApi = (postId: string): Promise<any> => {
+  return axiosInstance.get(`/post/${postId}/ai-status`)
+}
+
+export const triggerAiSummaryApi = (postId: string): Promise<any> => {
+  return axiosInstance.post(`/post/${postId}/ai-summary`)
+}
+
+export const getDocumentSummaryApi = (postId: string, userId?: string): Promise<any> => {
+  return axiosInstance.get(`/post/${postId}/summary`, { params: { user_id: userId } })
+}
+
+export const chatWithDocumentApi = (
+  postId: string,
+  question: string,
+  topK = 5,
+  userId?: string
+): Promise<any> => {
+  return axiosInstance.post(
+    `/post/${postId}/chat`,
+    { question, top_k: topK, user_id: userId },
+    { timeout: 60000 }
+  )
+}
+

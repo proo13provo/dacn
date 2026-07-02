@@ -3,6 +3,7 @@ import PostHeader from './PostHeader.vue'
 import PostFeature from './PostFeature.vue'
 import PostCaption from './PostCaption.vue'
 import PostMedia from './PostMedia.vue'
+import AiDocumentSection from './AiDocumentSection.vue'
 import type { Post } from '@/types/post.type'
 import { useUserStore } from '@/stores/user.store'
 import { usePostStore } from '@/stores/post.store'
@@ -25,6 +26,23 @@ const handleScroll = async (event: Event) => {
     await loadMorePosts();
   }
 };
+
+const hasDocFile = (post: Post) => {
+  if (!post.files || post.files.length === 0) return false
+  return post.files.some((f) => {
+    const name = (f.fileName || '').toLowerCase()
+    const type = (f.type || '').toLowerCase()
+    const url = (f.url || '').toLowerCase()
+    return (
+      name.endsWith('.pdf') ||
+      name.endsWith('.docx') ||
+      type.includes('pdf') ||
+      type.includes('docx') ||
+      url.endsWith('.pdf') ||
+      url.endsWith('.docx')
+    )
+  })
+}
 </script>
 
 <template>
@@ -50,6 +68,9 @@ const handleScroll = async (event: Event) => {
 
         <!-- Post Content (Features + Caption) -->
         <div class="flex flex-col gap-2 px-4 pb-3 pt-2">
+          <!-- AI Section for PDF/DOCX files -->
+          <AiDocumentSection v-if="hasDocFile(item)" :post="item" />
+
           <PostFeature :post="item" :total-comment="item.totalComment ?? 0" :total-like="item.totalLike ?? 0"
             :is-liked-by-current-user="item.isLikedByCurrentUser ?? false" :userId="ownerInfo?.id as string" />
           <PostCaption :caption="item.caption" :user-id="item.author" />

@@ -14,6 +14,11 @@ export interface Post {
     totalLike: number;
     totalComment: number;
     isLikedByCurrentUser?: boolean;
+    ai_index_job_id?: string | null;
+    ai_summary_job_id?: string | null;
+    ai_status?: string | null;
+    chat_ready?: boolean;
+    summary_ready?: boolean;
 }
 export interface PostPagination {
     post: Post[];
