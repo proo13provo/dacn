@@ -8,6 +8,7 @@ import PostMedia from '../../features/feed/PostMedia.vue';
 import PostCaption from '../../features/feed/PostCaption.vue';
 import PostFeature from '../../features/feed/PostFeature.vue';
 import FastComment from '../../features/interactions/FastComment.vue';
+import AiDocumentSection from '../../features/feed/AiDocumentSection.vue';
 import { DEFAULT_BANNER } from '@/constant/default.constant';
 
 const props = defineProps<{
@@ -27,6 +28,23 @@ const handleImageError = (event: Event) => {
   if (target) {
     target.src = DEFAULT_BANNER
   }
+}
+
+const hasDocFile = (post: Post | null) => {
+  if (!post || !post.files || post.files.length === 0) return false
+  return post.files.some((f) => {
+    const name = (f.fileName || '').toLowerCase()
+    const type = (f.type || '').toLowerCase()
+    const url = (f.url || '').toLowerCase()
+    return (
+      name.endsWith('.pdf') ||
+      name.endsWith('.docx') ||
+      type.includes('pdf') ||
+      type.includes('docx') ||
+      url.endsWith('.pdf') ||
+      url.endsWith('.docx')
+    )
+  })
 }
 </script>
 
@@ -117,6 +135,9 @@ const handleImageError = (event: Event) => {
 
           <!-- Post Content (Features + Caption) -->
           <div class="flex flex-col gap-2 px-4 pb-3 pt-2 bg-card">
+            <!-- AI Section for PDF/DOCX files -->
+            <AiDocumentSection v-if="hasDocFile(selectedPost)" :post="selectedPost" />
+
             <PostFeature :post="selectedPost" :total-comment="selectedPost.totalComment ?? 0" :total-like="selectedPost.totalLike ?? 0"
               :is-liked-by-current-user="false" :userId="selectedPost.author" />
             <PostCaption :caption="selectedPost.caption" :user-id="selectedPost.author" />
