@@ -181,7 +181,10 @@ const toggleCitation = (index: number) => {
 }
 
 onMounted(() => {
-  // If status is indexing or summarizing, start polling
+  // Always fetch latest status on mount to self-heal and trigger auto-indexing on BE if not indexed yet.
+  checkAiStatus()
+  
+  // If status is already indexing or summarizing, start polling
   if (aiState.value.ai_status === 'INDEXING' || aiState.value.ai_status === 'SUMMARIZING') {
     startPolling()
   }
