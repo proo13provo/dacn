@@ -115,7 +115,7 @@ watch(isOpen, async (open) => {
                 <div class="w-full lg:w-[400px] flex-1 lg:h-full bg-card lg:border-l border-border flex flex-col overflow-hidden">
                     <!-- HEADER -->
                     <div class="p-2 border-b border-border">
-                        <PostHeader :author-id="item.author" />
+                        <PostHeader :author-id="item.author" :post-id="String(item._id)" />
                     </div>
 
                     <!-- CAPTION -->

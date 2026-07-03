@@ -55,7 +55,7 @@ const hasDocFile = (post: Post) => {
         <div v-if="item.type === 'question'" class="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-primary to-indigo-500" />
         
         <div class="flex justify-between items-center pr-4 pl-1">
-          <PostHeader :owner-id="ownerInfo?.id as string" :author-id="item.author" />
+          <PostHeader :author-id="item.author" :post-id="String(item._id)" />
           <div v-if="item.type === 'question'" class="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase text-primary bg-primary/10 rounded-full border border-primary/20 shadow-xs">
             ❓ Question
           </div>

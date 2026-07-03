@@ -11,18 +11,49 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { useUserStore } from '@/stores/user.store'
+import { usePostStore } from '@/stores/post.store'
+import { storeToRefs } from 'pinia'
+import { toast } from 'vue-sonner'
 
-const userId = defineProps({
+const props = defineProps({
+  postId: String,
   authorId: String,
-  ownerId: String,
 })
+
+const userStore = useUserStore()
+const { ownerInfo } = storeToRefs(userStore)
+const postStore = usePostStore()
+
 const checkAuthor = computed(() => {
-  return userId.authorId === userId.ownerId
+  return props.authorId === ownerInfo.value?.id
 })
+
+const isDialogOpen = ref(false)
+const isDeleting = ref(false)
+
 const userInfo = ref<UserInfo>()
 onMounted(async () => {
-  userInfo.value = await getUserInfoApi(userId.authorId as string)
+  userInfo.value = await getUserInfoApi(props.authorId as string)
 })
+
+const handleDeletePost = async () => {
+  if (!props.postId) return
+  isDeleting.value = true
+  try {
+    const success = await postStore.deletePost(props.postId)
+    if (success) {
+      toast.success('Xóa bài viết thành công!')
+      isDialogOpen.value = false
+    } else {
+      toast.error('Xóa bài viết thất bại!')
+    }
+  } catch (error: any) {
+    toast.error(error.message || 'Lỗi khi xóa bài viết!')
+  } finally {
+    isDeleting.value = false
+  }
+}
 </script>
 <template>
   <div class="flex items-center justify-between py-2 px-3 w-full">
@@ -40,7 +71,7 @@ onMounted(async () => {
       </div>
     </div>
     <div class="Function flex items-center">
-      <Dialog>
+      <Dialog v-model:open="isDialogOpen">
         <DialogTrigger as-child>
           <Button class="p-1.5 h-8 w-8 rounded-full hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-all cursor-pointer bg-transparent shadow-none border-none">
             <Ellipsis class="h-5 w-5" />
@@ -48,8 +79,13 @@ onMounted(async () => {
         </DialogTrigger>
         <DialogContent class="bg-card sm:max-w-[320px] p-0 rounded-2xl overflow-hidden border border-border shadow-2xl">
           <div class="flex flex-col w-full text-center">
-            <button v-if="checkAuthor" class="w-full py-3.5 text-sm font-semibold text-red-600 hover:bg-red-500/10 border-b border-border transition-colors">
-              Delete Post
+            <button 
+              v-if="checkAuthor" 
+              @click="handleDeletePost"
+              :disabled="isDeleting"
+              class="w-full py-3.5 text-sm font-semibold text-red-600 hover:bg-red-500/10 border-b border-border transition-colors disabled:opacity-50"
+            >
+              {{ isDeleting ? 'Đang xóa...' : 'Delete Post' }}
             </button>
             <button class="w-full py-3.5 text-sm font-semibold text-red-600 hover:bg-red-500/10 border-b border-border transition-colors">
               Report Post
@@ -60,7 +96,7 @@ onMounted(async () => {
             <button class="w-full py-3.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 border-b border-border transition-colors">
               Copy Link
             </button>
-            <button class="w-full py-3.5 text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 transition-colors">
+            <button class="w-full py-3.5 text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 transition-colors" @click="isDialogOpen = false">
               Cancel
             </button>
           </div>

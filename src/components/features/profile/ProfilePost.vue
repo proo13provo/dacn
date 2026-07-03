@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import type { Post } from '@/types/post.type';
 import { Heart, MessageCircle, Layers, FileText, Play } from 'lucide-vue-next';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -10,11 +10,17 @@ import PostFeature from '../../features/feed/PostFeature.vue';
 import FastComment from '../../features/interactions/FastComment.vue';
 import { DEFAULT_BANNER } from '@/constant/default.constant';
 
-defineProps<{
+const props = defineProps<{
     posts: Post[]
 }>()
 
 const selectedPost = ref<Post | null>(null);
+
+watch(() => props.posts, (newPosts) => {
+  if (selectedPost.value && !newPosts.some(p => String(p._id) === String(selectedPost.value?._id))) {
+    selectedPost.value = null;
+  }
+}, { deep: true });
 
 const handleImageError = (event: Event) => {
   const target = event.target as HTMLImageElement
@@ -98,7 +104,7 @@ const handleImageError = (event: Event) => {
           <div v-if="selectedPost.type === 'question'" class="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-primary to-indigo-500 z-10" />
           
           <div class="flex justify-between items-center pr-4 pl-1 pt-1 border-b border-border bg-card">
-            <PostHeader :author-id="selectedPost.author" />
+            <PostHeader :author-id="selectedPost.author" :post-id="String(selectedPost._id)" />
             <div v-if="selectedPost.type === 'question'" class="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase text-primary bg-primary/10 rounded-full border border-primary/20 shadow-xs">
               ❓ Question
             </div>

@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { randomPost, getPostByIdApi, createPostApi, getPostAuthor, getRecommendedPostsApi } from "@/services/api/post.api"
+import { randomPost, getPostByIdApi, createPostApi, getPostAuthor, getRecommendedPostsApi, deletePost as deletePostApi } from "@/services/api/post.api"
 import { LikeStatusApi } from '@/services/api/like.api'
 import type { PostPagination, CreatePost, Post } from '@/types/post.type'
 
@@ -153,6 +153,26 @@ export const usePostStore = defineStore('Post', () => {
       throw error;
     }
   }
+
+  async function deletePost(postId: string) {
+    try {
+      const resp = await deletePostApi(postId)
+      if (resp) {
+        ListPost.value = ListPost.value.filter((p) => String(p._id) !== postId)
+        if (authorPosts.value && authorPosts.value.post) {
+          authorPosts.value.post = authorPosts.value.post.filter((p) => String(p._id) !== postId)
+          if (authorPosts.value.pagination) {
+            authorPosts.value.pagination.total -= 1
+          }
+        }
+      }
+      return resp
+    } catch (error) {
+      console.error('Error deleting post:', error)
+      throw error
+    }
+  }
+
   return {
     ListPost,
     currentPost,
@@ -164,6 +184,7 @@ export const usePostStore = defineStore('Post', () => {
     getRandomPost,
     loadMorePosts,
     isLoadingMore,
-    hasMore
+    hasMore,
+    deletePost
   }
 })
