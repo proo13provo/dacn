@@ -81,12 +81,17 @@ const hobbiesAsText = computed({
 })
 
 const displayButton = computed(() => {
-  if (follow.value === null) {
+  if (follow.value === null || follow.value.status === 'REJECTED') {
     return 'follow'
   } else if (follow.value.status === 'ACCEPTED') {
     return 'unfollow'
   } else {
-    return 'handle'
+    // status is PENDING
+    if (follow.value.requestId === prop.userId) {
+      return 'PENDING'
+    } else {
+      return 'handle'
+    }
   }
 })
 </script>
@@ -94,18 +99,17 @@ const displayButton = computed(() => {
 <template>
   <div class="space-y-4 rounded-md border p-4 shadow dark:border-gray-400 mt-5">
     <div v-if="displayButton === 'follow'">
-      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="String(userId)"
-        :requestId="String(profile.id)" :status="displayButton" v-if="checkOwner" />
+      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="String(profile.id)"
+        :requestId="String(userId)" :status="displayButton" v-if="checkOwner" />
     </div>
-    <div v-else-if="displayButton === 'unfollow'">
-
-      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="String(userId)"
-        :requestId="String(profile.id)" :status="displayButton" v-if="checkOwner" />
+    <div v-else-if="displayButton === 'PENDING' || displayButton === 'unfollow'">
+      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="String(profile.id)"
+        :requestId="String(userId)" :status="displayButton" v-if="checkOwner" />
     </div>
     <div v-else>
-      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="userId" :requestId="profile.id"
+      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="String(profile.id)" :requestId="String(userId)"
         status="accept" v-if="checkOwner" />
-      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="userId" :requestId="profile.id"
+      <Follow :id="follow?.id != null ? String(follow.id) : ''" :targetId="String(profile.id)" :requestId="String(userId)"
         status="reject" v-if="checkOwner" />
     </div>
     <h2 class="text-xl font-semibold dark:text-white">Thông tin sinh viên</h2>

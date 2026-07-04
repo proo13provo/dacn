@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import type { Post } from '@/types/post.type';
 import { Heart, MessageCircle, Layers, FileText, Play } from 'lucide-vue-next';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import PostHeader from '../../features/feed/PostHeader.vue';
 import PostMedia from '../../features/feed/PostMedia.vue';
 import PostCaption from '../../features/feed/PostCaption.vue';
@@ -117,6 +117,8 @@ const hasDocFile = (post: Post | null) => {
     <!-- Post Detail Modal (Instagram style) -->
     <Dialog :open="!!selectedPost" @update:open="selectedPost = null">
       <DialogContent class="max-w-[550px] p-0 overflow-hidden border border-border bg-card shadow-2xl rounded-2xl">
+        <DialogTitle class="sr-only">Chi tiết bài viết</DialogTitle>
+        <DialogDescription class="sr-only">Chi tiết và bình luận của bài viết này</DialogDescription>
         <div v-if="selectedPost" class="flex flex-col w-full relative">
           <!-- Subtle top gradient border for question posts -->
           <div v-if="selectedPost.type === 'question'" class="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-primary to-indigo-500 z-10" />

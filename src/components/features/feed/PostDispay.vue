@@ -76,11 +76,11 @@ const hasDocFile = (post: Post) => {
           <PostCaption :caption="item.caption" :user-id="item.author" />
         </div>
       </div>
+    </div>
 
-      <!-- Loading More Indicator -->
-      <div v-if="isLoadingMore" class="flex justify-center items-center py-4 mb-4">
-        <div class="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent"></div>
-      </div>
+    <!-- Loading More Indicator -->
+    <div v-if="isLoadingMore" class="flex justify-center items-center py-4 mb-4">
+      <div class="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent"></div>
     </div>
   </div>
 </template>

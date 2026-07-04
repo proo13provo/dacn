@@ -1,4 +1,4 @@
-import { CreateConversationApi, GetConversationsApi, RenameConversationApi, ChangeAvatarApi, AddUserApi } from "@/services/api/conversation.api";
+import { CreateConversationApi, GetConversationsApi, RenameConversationApi, ChangeAvatarApi, AddUserApi, DeleteConversationApi } from "@/services/api/conversation.api";
 import type { Pagination } from "@/types/common/pagination";
 import type { Conversation, CreateConversation } from "@/types/conversation.type";
 import type { File } from "@/types/common/file";
@@ -83,6 +83,19 @@ export const useConversationStore = defineStore('Conversation', () => {
         return response
     }
 
+    const deleteConversation = async (convId: string, userId: string) => {
+        const response = await DeleteConversationApi(convId, userId)
+        if (response) {
+            if (conversations.value) {
+                conversations.value = conversations.value.filter(c => c.id !== convId)
+            }
+            if (conversation.value && conversation.value.id === convId) {
+                conversation.value = undefined
+            }
+        }
+        return response
+    }
+
     return {
         conversations,
         pagination,
@@ -92,6 +105,7 @@ export const useConversationStore = defineStore('Conversation', () => {
         createConversation,
         renameConversation,
         changeAvatar,
-        addUser
+        addUser,
+        deleteConversation
     }
 })

@@ -18,13 +18,14 @@ import { useColorMode } from '@vueuse/core'
 import { Sun, Moon } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import { DEFAULT_AVATAR } from '@/constant/default.constant'
 
 defineProps<{
   open: boolean
 }>()
 
 const { logout } = useAuthStore()
-const defaultAvatar = import.meta.env.VITE_DEFAULT_AVATAR ?? ''
+const defaultAvatar = DEFAULT_AVATAR
 
 const useUser = useUserStore()
 const { ownerInfo } = storeToRefs(useUser)

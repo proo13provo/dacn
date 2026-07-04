@@ -25,9 +25,27 @@ export const useUserStore = defineStore('User', () => {
   const profile = ref<Profile | null>(null)
   const paticipants = ref<UserInfo[]>([])
   const selectedParticipant = ref<UserInfo | null>(null)
+  const userCache = ref<Record<string, UserInfo>>({})
+
+  const fetchUsersCached = async (ids: string[]): Promise<UserInfo[]> => {
+    const missingIds = ids.filter((id) => !userCache.value[id])
+    if (missingIds.length > 0) {
+      try {
+        const resp = await getParticipantsApi(missingIds)
+        if (resp) {
+          resp.forEach((user) => {
+            userCache.value[user.id] = user
+          })
+        }
+      } catch (err) {
+        console.error('Failed to fetch missing participants:', err)
+      }
+    }
+    return ids.map((id) => userCache.value[id]).filter(Boolean) as UserInfo[]
+  }
+
   const getParticipants = async (ids: string[]) => {
-    const idsMap = ids.map((id) => id)
-    const resp = await getParticipantsApi(idsMap)
+    const resp = await fetchUsersCached(ids)
     if (resp) {
       paticipants.value = resp
     }
@@ -89,5 +107,6 @@ export const useUserStore = defineStore('User', () => {
     getUserInfo,
     getParticipants,
     setSelectedParticipant,
+    fetchUsersCached,
   }
 })

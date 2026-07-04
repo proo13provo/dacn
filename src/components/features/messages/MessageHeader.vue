@@ -2,7 +2,7 @@
 import { useUserStore } from '@/stores/user.store'
 import { useConversationStore } from '@/stores/conversation.store'
 import { storeToRefs } from 'pinia'
-import { Phone, Cctv, EllipsisVertical, UserPlus, FileEdit } from 'lucide-vue-next'
+import { Phone, Cctv, EllipsisVertical, UserPlus, FileEdit, Trash } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { DEFAULT_AVATAR } from '@/constant/default.constant'
 import {
@@ -34,7 +34,7 @@ const { paticipants, userRecommend } = storeToRefs(useUser)
 
 const conversationStore = useConversationStore()
 const { conversation } = storeToRefs(conversationStore)
-const { renameConversation, addUser } = conversationStore
+const { renameConversation, addUser, deleteConversation } = conversationStore
 
 const otherUser = computed(() => {
     return paticipants.value.find((p) => p.id !== props.userId)
@@ -96,46 +96,66 @@ const handleAddParticipant = async (targetUserId: string) => {
         toast.success("Thêm thành viên thành công!")
     }
 }
+
+// Delete state
+const isDeleteOpen = ref(false)
+const handleDelete = async () => {
+    if (conversation.value) {
+        try {
+            await deleteConversation(conversation.value.id, props.userId || "")
+            toast.success("Xóa cuộc trò chuyện thành công!")
+            isDeleteOpen.value = false
+        } catch (error) {
+            toast.error("Không thể xóa cuộc trò chuyện!")
+        }
+    }
+}
 </script>
 
 <template>
-    <div class="absolute top-0 left-0 w-[calc(100%-24px)]  h-16 bg-white dark:bg-black 
-         flex items-center justify-between border-b border-gray-200 px-3 z-10">
+  <div class="w-full h-16 bg-background flex items-center justify-between border-b border-border z-10 flex-none">
 
-        <div class="flex items-center gap-3">
-            <img :src="avatar" class="w-10 h-10 rounded-full object-cover" @error="handleAvatarError" />
+    <div class="flex items-center gap-3">
+      <Avatar class="h-10 w-10 rounded-full border border-border shrink-0">
+        <AvatarImage class="object-cover" :src="avatar || ''" @error="handleAvatarError" />
+        <AvatarFallback>CN</AvatarFallback>
+      </Avatar>
 
-            <div class="flex flex-col">
-                <h5 class="font-bold text-[15px] m-0">
-                    {{ isGroup ? groupname : otherUser?.fullname }}
-                </h5>
-                <p class="text-xs text-gray-400 m-0">
-                    {{ isGroup ? '' : otherUser?.username }}
-                </p>
-            </div>
-        </div>
-
-        <div class="flex gap-4 items-center">
-            <Phone class="size-5 cursor-pointer hover:text-primary transition-colors" />
-            <Cctv class="size-5 cursor-pointer hover:text-primary transition-colors" />
-            
-            <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                    <EllipsisVertical class="size-5 cursor-pointer hover:text-primary transition-colors" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" class="w-52 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg p-1.5">
-                    <DropdownMenuItem @click="openRename" class="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors text-sm text-zinc-950 dark:text-zinc-50 border-none bg-transparent">
-                        <FileEdit class="size-4" />
-                        <span>Đổi tên cuộc trò chuyện</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem v-if="isGroup" @click="isAddMemberOpen = true" class="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors text-sm text-zinc-950 dark:text-zinc-50 border-none bg-transparent">
-                        <UserPlus class="size-4" />
-                        <span>Thêm thành viên</span>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
+      <div class="flex flex-col items-start">
+        <h5 class="font-bold text-sm text-foreground m-0 leading-tight">
+          {{ isGroup ? groupname : (otherUser?.username || otherUser?.fullname) }}
+        </h5>
+        <p class="text-[11px] text-muted-foreground m-0" v-if="!isGroup && otherUser?.fullname">
+          {{ otherUser.fullname }}
+        </p>
+      </div>
     </div>
+
+    <div class="flex gap-4 items-center">
+      <Phone class="size-5 cursor-pointer hover:text-primary transition-colors text-muted-foreground" />
+      <Cctv class="size-5 cursor-pointer hover:text-primary transition-colors text-muted-foreground" />
+      
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <EllipsisVertical class="size-5 cursor-pointer hover:text-primary transition-colors text-muted-foreground" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="w-52 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg p-1.5">
+          <DropdownMenuItem @click="openRename" class="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors text-sm text-zinc-950 dark:text-zinc-50 border-none bg-transparent">
+            <FileEdit class="size-4" />
+            <span>Đổi tên cuộc trò chuyện</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem v-if="isGroup" @click="isAddMemberOpen = true" class="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors text-sm text-zinc-950 dark:text-zinc-50 border-none bg-transparent">
+            <UserPlus class="size-4" />
+            <span>Thêm thành viên</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem @click="isDeleteOpen = true" class="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors text-sm text-red-600 dark:text-red-400 border-none bg-transparent">
+            <Trash class="size-4" />
+            <span>Xóa cuộc trò chuyện</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  </div>
 
     <!-- Rename Dialog -->
     <Dialog :open="isRenameOpen" @update:open="isRenameOpen = $event">
@@ -181,6 +201,24 @@ const handleAddParticipant = async (targetUserId: string) => {
                 </ul>
                 <div class="flex justify-end pt-2">
                     <Button @click="isAddMemberOpen = false" variant="ghost" class="rounded-xl px-4 py-2 text-sm cursor-pointer">Đóng</Button>
+                </div>
+            </div>
+        </DialogContent>
+    </Dialog>
+
+    <!-- Confirm Delete Dialog -->
+    <Dialog :open="isDeleteOpen" @update:open="isDeleteOpen = $event">
+        <DialogContent class="max-w-[400px] bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl">
+            <DialogHeader class="mb-4">
+                <DialogTitle class="text-lg font-bold text-red-600 dark:text-red-400 m-0">Xóa cuộc trò chuyện</DialogTitle>
+            </DialogHeader>
+            <div class="flex flex-col gap-4">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400 my-0">
+                    Bạn có chắc chắn muốn xóa cuộc trò chuyện này? Hành động này sẽ xóa toàn bộ tin nhắn và không thể hoàn tác.
+                </p>
+                <div class="flex justify-end gap-2.5">
+                    <Button @click="isDeleteOpen = false" variant="ghost" class="rounded-xl px-4 py-2 text-sm cursor-pointer">Hủy</Button>
+                    <Button @click="handleDelete" class="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white rounded-xl px-4 py-2 text-sm cursor-pointer transition-colors shadow-sm">Xóa</Button>
                 </div>
             </div>
         </DialogContent>

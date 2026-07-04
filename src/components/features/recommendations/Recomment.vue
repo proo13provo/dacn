@@ -17,8 +17,8 @@ const filterRecommend = computed(() => {
 </script>
 
 <template>
-  <div class="flex gap-3 flex-col mt-5 mr-4 flex-none">
-    <div class="container flex items-center justify-between gap-3 mb-3 mt-5">
+  <div class="flex gap-4 flex-col py-6 w-full max-w-[320px] shrink-0">
+    <div class="flex items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-4">
         <Avatar class="h-10 w-10 rounded-full">
           <AvatarImage

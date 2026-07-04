@@ -44,3 +44,7 @@ export const BanUserApi = async (dto: UserBan) => {
 export const AddUserApi = async (dto: AddUser) => {
   return await axiosInstance.patch('/conversation/paticipants/add', dto)
 }
+
+export const DeleteConversationApi = async (convId: string, userId: string): Promise<boolean> => {
+  return await axiosInstance.delete(`/conversation/${convId}?userId=${userId}`)
+}

@@ -19,7 +19,7 @@ const { ListPost } = storeToRefs(postStore)
 
 const useUser = useUserStore()
 const { getOwnInfo, recommend } = useUser
-const { ownerInfo } = useUser
+const { ownerInfo } = storeToRefs(useUser)
 
 const useNotification = useNotificatonStore()
 const { CreateConnection } = useNotification
@@ -30,8 +30,8 @@ const isAdmin = computed(() => {
 })
 
 onMounted(async () => {
-  const userId = ownerInfo
-    ? ownerInfo.id
+  const userId = ownerInfo.value
+    ? ownerInfo.value.id
     : (CookieUtils.get('userId') as string)
   if (!userId) {
     router.push('/login')
@@ -65,15 +65,15 @@ watch(ListPost, () => { }, { deep: true })
 </script>
 
 <template>
-  <SidebarProvider class="flex" style="--sidebar-width: 15rem; --sidebar-width-mobile: 20rem">
+  <SidebarProvider class="flex h-screen overflow-hidden" style="--sidebar-width: 15rem; --sidebar-width-mobile: 20rem">
     <Sidebar />
-    <main class="flex-1 h-full mt-10 mx-8 space-y-5">
-      <div class="flex items-start gap-5 justify-between overflow-auto relative">
+    <main class="flex-1 h-full overflow-hidden flex justify-center bg-background">
+      <div class="flex w-full max-w-[850px] h-full px-4 md:px-6 gap-8 justify-between relative">
         <PostDispay :ListPost="ListPost" v-if="ListPost.length > 0" />
-        <div v-else class="text-white flex-center h-screen w-full text-2xl">
+        <div v-else class="text-white flex-center h-full w-full text-2xl">
           Not post !
         </div>
-        <Recomment :userId="ownerInfo?.id || ''" />
+        <Recomment :userId="ownerInfo?.id || ''" class="hidden lg:flex w-[320px] shrink-0" />
 
         <Button v-if="isAdmin" class="absolute bottom-20 right-10 dark:text-white" variant="outline"
           @click="router.push('/admin')">

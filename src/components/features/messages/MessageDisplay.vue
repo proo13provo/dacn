@@ -77,10 +77,10 @@ defineExpose({
 })
 </script>
 <template>
-  <div class="flex-1 w-[calc(100%-2rem)] p-4">
+  <div class="w-full h-full flex flex-col overflow-hidden">
     <div
       ref="chatContainer"
-      class="max-h-[700px] overflow-y-scroll scroll-smooth my-8"
+      class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar scroll-smooth space-y-4 pr-1"
       @scroll="handleScroll"
     >
       <Message

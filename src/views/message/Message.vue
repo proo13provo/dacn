@@ -15,7 +15,7 @@ import { useMessageStore } from '@/stores/message.store';
 
 const useUser = useUserStore()
 const { getOwnInfo } = useUser
-const { ownerInfo } = useUser
+const { ownerInfo } = storeToRefs(useUser)
 
 const conversationStore = useConversationStore()
 const { getConversations  } = conversationStore
@@ -27,8 +27,8 @@ const { createConnection } = messageStore
 
 onMounted(async () => {
 
-    const userId = ownerInfo
-        ? ownerInfo.id
+    const userId = ownerInfo.value
+        ? ownerInfo.value.id
         : (CookieUtils.get('userId') as string)
 
     if (!userId) {
@@ -42,11 +42,11 @@ onMounted(async () => {
 
 </script>
 <template>
-    <SidebarProvider class="flex" style="--sidebar-width: 15rem; --sidebar-width-mobile: 20rem">
-        <Sidebar />
-        <main class="flex items-center dark:text-white flex-1">
-            <ConversationPanel v-if="ownerInfo" :userInfo="ownerInfo"/>
-            <MessagePanel :userId="ownerInfo?.id || ''" :conversation="conversation" />
-        </main>
-    </SidebarProvider>
+  <SidebarProvider class="flex h-screen overflow-hidden" style="--sidebar-width: 15rem; --sidebar-width-mobile: 20rem">
+    <Sidebar />
+    <main class="flex-1 min-w-0 h-full overflow-hidden flex bg-background dark:text-white">
+      <ConversationPanel v-if="ownerInfo" :userInfo="ownerInfo" class="w-80 border-r border-border h-full flex-none" />
+      <MessagePanel :userId="ownerInfo?.id || ''" :conversation="conversation" />
+    </main>
+  </SidebarProvider>
 </template>

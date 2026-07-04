@@ -7,6 +7,8 @@ import {
   DialogTrigger,
   DialogContent,
   DialogClose,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -45,6 +47,8 @@ watch(() => prop.userInfo,
           </Avatar>
         </DialogTrigger>
         <DialogContent class="sm:max-w-[425px] bg-white dark:bg-gray-900">
+          <DialogTitle class="sr-only">Cập nhật ảnh đại diện</DialogTitle>
+          <DialogDescription class="sr-only">Tải lên hoặc gỡ bỏ ảnh đại diện của bạn</DialogDescription>
           <div class="grid gap-4">
             <UploadAvatar @close="closeDialog" />
             <Separator class="bg-gray-400" />

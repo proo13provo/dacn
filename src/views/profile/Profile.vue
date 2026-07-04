@@ -37,15 +37,20 @@ const checkOwner = computed(() => {
 const loadData = async (id: string) => {
   if (!id) return
   try {
-    await Promise.all([
+    const promises = [
       getTotalUserFollowers(id),
       getTotalUserFollowing(id),
       getOwnInfo(ownerId),
       getUserInfo(id),
       getProfile(id),
       getPostByAuthour(id),
-      getFollow(ownerId, id)
-    ])
+    ]
+    if (id !== ownerId) {
+      promises.push(getFollow(id, ownerId))
+    } else {
+      useFollow.follow = null
+    }
+    await Promise.all(promises)
   } catch (error) {
     console.error('Failed to load profile data:', error)
   }

@@ -18,15 +18,22 @@ export const useFollowStore = defineStore('Follow', () => {
   const follow = ref<FollowData | null>(null)
 
   const getFollow = async (targetId: string , requestId : string) => {
-    const resp = await GetFollowUser(targetId, requestId);
-    if (!resp) {
+    try {
+      const resp = await GetFollowUser(targetId, requestId);
+      if (!resp) {
+        follow.value = null;
+        console.log('not found follow user !');
+      }
+      else {
+        follow.value = resp;
+      }
+    } catch (error: any) {
       follow.value = null;
-      console.log('not found follow user !');
-    }
-    else {
-
-      follow.value = resp;
-      
+      if (error && error.code === 404) {
+        console.log('No follow relationship found between user and target.');
+      } else {
+        console.error('Error fetching follow status:', error);
+      }
     }
     return;
   }
@@ -58,8 +65,8 @@ export const useFollowStore = defineStore('Follow', () => {
   }
 
   const followUser = async (
-    userTarget: string,
     userRequest: string,
+    userTarget: string,
     status:     string
   ) => {
     const followReq = new FollowUserDto(userRequest, userTarget, status)
@@ -68,6 +75,7 @@ export const useFollowStore = defineStore('Follow', () => {
       toast('Follow successfully', {
         description: `used follow user  successfully !`,
       })
+      await getFollow(userTarget, userRequest)
     }
   }
 
@@ -80,6 +88,7 @@ export const useFollowStore = defineStore('Follow', () => {
       toast('Unfollow successfully', {
         description: `used unfollow user  successfully !`,
       })
+      follow.value = null
     }
   }
 

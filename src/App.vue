@@ -4,7 +4,7 @@ import 'vue-sonner/style.css'
 </script>
 <template>
   <div
-    class="w-full h-screen flex items-center justify-center"
+    class="w-full max-w-full h-screen overflow-hidden flex items-center justify-center"
   >
     <router-view />
     <Toaster class="z-10" />

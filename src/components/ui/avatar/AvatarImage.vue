@@ -3,9 +3,11 @@ import type { AvatarImageProps } from "reka-ui"
 import { AvatarImage } from "reka-ui"
 import { ref, watch } from 'vue'
 
+import { DEFAULT_AVATAR } from "@/constant/default.constant"
+
 const props = defineProps<AvatarImageProps>()
 
-const fallbackAvatar = "https://ysachocrphmykusczuke.supabase.co/storage/v1/object/public/files/a94b0855-0bc4-4f4a-a87d-5aaf99e84da1.jpg"
+const fallbackAvatar = DEFAULT_AVATAR
 
 const currentSrc = ref(props.src || fallbackAvatar)
 

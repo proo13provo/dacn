@@ -23,24 +23,26 @@ const handleCopy = () => {
 
 <template>
     <Popover v-model:open="isOpen">
-        <PopoverTrigger>
-            <component :is="EllipsisVertical" />
+        <PopoverTrigger as-child>
+            <Button class="w-7 h-7 text-zinc-500 dark:text-zinc-400 flex items-center justify-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer border-none bg-transparent hover:scale-105 active:scale-95 duration-150 shadow-none" size="icon" variant="ghost">
+                <component :is="EllipsisVertical" class="size-4" />
+            </Button>
         </PopoverTrigger>
         <PopoverContent
-            class="message-option-content p-0 max-w-[150px] bg-white dark:bg-gray-800 flex items-center gap-2 flex-col border-0 shadow-lg">
-            <div v-if="isOwner" class="flex items-center justify-between gap-2">
-                <Button class="p-2 text-red-500 shadow-none bg-transparent dark:text-white bg-transparent hover:bg-transparent" @click="handleRecall">Thu hồi</Button>
-                <component class="text-red-500" :is="Trash2" />
-            </div>
-            <div v-if="!isOwner" class="flex items-center justify-between gap-2">
-                <Button class="p-2 text-red-500 shadow-none bg-transparent dark:text-white bg-transparent hover:bg-transparent" @click="handleRecall">Báo cáo</Button>
-                <component class="text-red-500" :is="CircleAlert" />
-            </div>
-            <Separator class="bg-gray-500 dark:bg-gray-700 w-full" />
-            <div class="flex items-center justify-between gap-2">
-                <Button class="p-2 text-gray-500 shadow-none bg-transparent dark:text-white bg-transparent hover:bg-transparent" @click="handleCopy">Sao chép</Button>
-                <component class="text-gray-500" :is="Copy" />
-            </div>
+            class="w-36 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-md p-1 flex flex-col gap-0.5">
+            <button v-if="isOwner" @click="handleRecall" class="flex items-center justify-between w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors border-none bg-transparent cursor-pointer">
+                <span>Thu hồi</span>
+                <component :is="Trash2" class="size-3.5" />
+            </button>
+            <button v-else @click="handleRecall" class="flex items-center justify-between w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors border-none bg-transparent cursor-pointer">
+                <span>Báo cáo</span>
+                <component :is="CircleAlert" class="size-3.5" />
+            </button>
+            <Separator class="bg-zinc-100 dark:bg-zinc-800 my-0.5" />
+            <button @click="handleCopy" class="flex items-center justify-between w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition-colors border-none bg-transparent cursor-pointer">
+                <span>Sao chép</span>
+                <component :is="Copy" class="size-3.5" />
+            </button>
         </PopoverContent>
     </Popover>
 </template>

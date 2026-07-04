@@ -23,18 +23,19 @@ const handleMessageSent = () => {
 
 </script>
 <template>
-  <div class="flex flex-col items-center justify-center h-full flex-3 w-full relative">
-    <div class="flex flex-col items-center justify-center h-full" v-if="!conversation">
-      <component :is="MessageCircleHeart" class="size-30" :stroke-width="1" />
-      <p>Tin nhắn của bạn</p>
-      <p>Gửi ảnh và tin nhắn riêng tư cho bạn bè hoặc nhóm</p>
-      <Button variant="secondary" class="bg-blue-500 text-white text-sm font-bold hover:bg-blue-700">Gửi tin
-        nhắn</Button>
+  <div class="flex-1 w-full h-full flex flex-col bg-background relative min-h-0">
+    <div class="flex flex-col items-center justify-center flex-1 h-full p-6 text-center" v-if="!conversation">
+      <component :is="MessageCircleHeart" class="size-20 text-muted-foreground stroke-[1.2] mb-3" />
+      <h3 class="text-lg font-semibold my-0">Tin nhắn của bạn</h3>
+      <p class="text-sm text-muted-foreground max-w-sm mt-1 mb-4">Gửi ảnh và tin nhắn riêng tư cho bạn bè hoặc nhóm.</p>
+      <Button variant="default" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-6 py-2 rounded-xl transition-colors cursor-pointer">Gửi tin nhắn</Button>
     </div>
-    <div v-else class="flex flex-col items-center justify-center h-full w-full">
+    <div v-else class="flex-1 flex flex-col min-h-0">
       <MessageHeader :isGroup="conversation.isGroup" :groupAvatar="conversation.file?.url || ``"
         :groupname="conversation.name" :userId="userId" />
-      <MessageDisplay ref="messageDisplayRef" :conversation-id="conversation.id" :user-id="userId" />
+      <div class="flex-1 relative min-h-0 overflow-y-auto">
+        <MessageDisplay ref="messageDisplayRef" :conversation-id="conversation.id" :user-id="userId" />
+      </div>
       <SentMessage @message-sent="handleMessageSent" :conversation-id="conversation.id" :sender-id="userId" />
     </div>
   </div>
